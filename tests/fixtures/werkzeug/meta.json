@@ -1,0 +1,9 @@
+{
+  "repo": "pallets/werkzeug",
+  "ref": "main",
+  "tree_sha": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+  "human_stance": "unknown",
+  "human_reading": "None of the recorded candidate files mentions AI, an LLM, or an AI coding tool. The prefilter should answer unknown without calling the model.",
+  "evidence_path": null,
+  "evidence_quote": null
+}

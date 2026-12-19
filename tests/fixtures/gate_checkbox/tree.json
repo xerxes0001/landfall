@@ -1,0 +1,9 @@
+{
+  "sha": "root",
+  "tree": [
+    {"path": "CONTRIBUTING.md", "type": "blob", "sha": "cb1"},
+    {"path": ".github/ISSUE_TEMPLATE/bug.yml", "type": "blob", "sha": "cb2"},
+    {"path": ".github/ISSUE_TEMPLATE/config.yml", "type": "blob", "sha": "cb3"}
+  ],
+  "truncated": false
+}

@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "landfall"
+version = "0.1.0"
+description = "A stranger's pull request is a lottery ticket. Landfall measures whether it will land."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Indraneel Rananaware" },
+]
+keywords = ["github", "open-source", "contributors", "repository-analysis", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.6",
+    "typer>=0.12",
+    "python-dotenv>=1.0",
+    "jinja2>=3.1",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "respx>=0.21",
+    "pytest-socket>=0.7",
+]
+
+[project.scripts]
+landfall = "landfall.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/xerxes0001/landfall"
+Repository = "https://github.com/xerxes0001/landfall"
+Issues = "https://github.com/xerxes0001/landfall/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "--disable-socket"
+testpaths = ["tests"]

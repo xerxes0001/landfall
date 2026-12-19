@@ -1,0 +1,9 @@
+{
+  "repo": "vitejs/vite",
+  "ref": "main",
+  "tree_sha": "e89f649086e1fe3b5a8fa73185bffafdae01ed41",
+  "human_stance": "conditional",
+  "human_reading": "Vite welcomes AI tools, but fences their use: the contributor must write their own words, never let an LLM think for them, and fully understand every submitted contribution. That is permission under restrictions, so conditional is the more restrictive fitting label.",
+  "evidence_path": "CONTRIBUTING.md",
+  "evidence_quote": "**Never let an LLM think for you** - only submit contributions you fully understand and can explain."
+}

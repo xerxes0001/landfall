@@ -1,0 +1,44 @@
+{
+  "recorded": true,
+  "repo": "excalidraw/excalidraw",
+  "window_start": "2026-09-19",
+  "window_end": "2026-12-18",
+  "recorded_at": "2026-12-18T06:45:58.070972Z",
+  "cases": [
+    {
+      "number": 13014,
+      "author": "maielo",
+      "query": "repo:excalidraw/excalidraw is:pr is:merged author:maielo merged:<2026-09-19",
+      "issue_count": 14,
+      "expected_had_prior": true
+    },
+    {
+      "number": 12489,
+      "author": "DanDekker",
+      "query": "repo:excalidraw/excalidraw is:pr is:merged author:DanDekker merged:<2026-09-19",
+      "issue_count": 0,
+      "expected_had_prior": false
+    },
+    {
+      "number": 12187,
+      "author": "neihyud",
+      "query": "repo:excalidraw/excalidraw is:pr is:merged author:neihyud merged:<2026-09-19",
+      "issue_count": 0,
+      "expected_had_prior": false
+    },
+    {
+      "number": 12180,
+      "author": "nicooga",
+      "query": "repo:excalidraw/excalidraw is:pr is:merged author:nicooga merged:<2026-09-19",
+      "issue_count": 0,
+      "expected_had_prior": false
+    },
+    {
+      "number": 11908,
+      "author": "dineshyadav03",
+      "query": "repo:excalidraw/excalidraw is:pr is:merged author:dineshyadav03 merged:<2026-09-19",
+      "issue_count": 0,
+      "expected_had_prior": false
+    }
+  ]
+}

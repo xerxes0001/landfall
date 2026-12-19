@@ -1,0 +1,17 @@
+name: Bug report
+description: Report a bug
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug.
+  - type: checkboxes
+    id: intent
+    attributes:
+      label: Contribution intent
+      options:
+        - label: I am going to work on fixing this issue
+          required: true
+        - label: I have read the contributing guide
+          required: true
