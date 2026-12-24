@@ -1,0 +1,8 @@
+# Repositories analysed for the GitHub Pages snapshot and refreshed by
+# .github/workflows/pages.yml when the optional LANDFALL_GITHUB_TOKEN secret
+# is configured (and by `landfall batch --file watchlist.txt` locally).
+# One owner/repo per line; lines starting with # are ignored.
+excalidraw/excalidraw
+pallets/werkzeug
+vitejs/vite
+sharkdp/bat

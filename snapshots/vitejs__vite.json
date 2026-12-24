@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.2.0",
+  "generated_at": "2026-12-24T21:05:32.328608Z",
+  "repo": {
+    "full_name": "vitejs/vite",
+    "stars": 85011,
+    "archived": false,
+    "default_branch": "main"
+  },
+  "window": {
+    "requested_days": 90,
+    "effective_days": 90,
+    "start": "2026-09-25",
+    "end": "2026-12-24",
+    "truncated": false
+  },
+  "newcomers": {
+    "total_merged_prs": 368,
+    "bot_prs_excluded": 67,
+    "ghost_authors": 0,
+    "distinct_authors": 84,
+    "authors_checked": 77,
+    "newcomer_landings": 59,
+    "newcomer_share": 0.16,
+    "is_estimate": false
+  },
+  "latency": {
+    "sample_size": 80,
+    "median_days": 3.17,
+    "p90_days": 28.67,
+    "min_days": 0.01,
+    "max_days": 236.64
+  },
+  "ai_policy": {
+    "stance": "unknown",
+    "confidence": 0.9,
+    "source": "prefilter",
+    "quotes": [],
+    "conditions": [],
+    "one_line": "No stated AI contribution policy was found.",
+    "needs_review": false
+  },
+  "claim_gate": {
+    "gate": "none",
+    "confidence": 0.2,
+    "source": "heuristic",
+    "quotes": [],
+    "how_to_claim": "No claim step is required; open a pull request when ready.",
+    "claimed_examples": [],
+    "needs_review": true
+  },
+  "score": {
+    "total": 66,
+    "verdict": "worth_a_try",
+    "confidence": "medium",
+    "components": {
+      "newcomer": {
+        "weight": 45,
+        "value": 0.6209,
+        "present": true
+      },
+      "latency": {
+        "weight": 25,
+        "value": 0.5811,
+        "present": true
+      },
+      "gate": {
+        "weight": 15,
+        "value": 1.0,
+        "present": true
+      },
+      "ai": {
+        "weight": 15,
+        "value": 0.6,
+        "present": true
+      }
+    },
+    "weight_denominator": 100,
+    "caps_applied": [],
+    "why": "59 first-time authors landed in 90 days at a 3.2-day median. The slowest tenth took 29 days."
+  },
+  "budget": {
+    "rest_core": 3,
+    "rest_search": 5,
+    "graphql": 4,
+    "cache_hits": 0
+  },
+  "degraded": false,
+  "degraded_reasons": []
+}

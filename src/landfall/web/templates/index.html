@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>landfall — will a stranger's PR land?</title>
+  <meta name="description" content="landfall measures whether a stranger's pull request will land, from the last 90 days of a repository's real PR history: newcomer landings, merge latency, claim gates and AI policy.">
+  <meta name="theme-color" content="#080a0b" id="theme-color">
+  <meta name="color-scheme" content="dark light">
+  <meta name="application-name" content="landfall">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="landfall">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="static/icon-192.png">
+  <link rel="stylesheet" href="static/app.css?v=0.2.0">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop-grid"></div>
+    <div class="backdrop-glow"></div>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="landfall home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="31" height="31" rx="9" fill="#0d0f10" stroke="#232829"/>
+          <path d="M16 7v10" fill="none" stroke="#6fcfc0" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M11.5 13.5 16 18l4.5-4.5" fill="none" stroke="#6fcfc0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8.5 22.5c2.2 1.6 4.6 1.6 7.5 0s5.3-1.6 7.5 0" fill="none" stroke="#6fcfc0" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>
+        </svg>
+        <span class="brand-name">landfall</span>
+        <span class="brand-version" id="brand-version">v0.2.0</span>
+      </a>
+      <nav class="topnav" aria-label="Page sections">
+        <a href="#analyse">Analyse</a>
+        <a href="#saved">Saved</a>
+        <a href="#watchlist" class="live-only">Watchlist</a>
+      </nav>
+      <div class="topbar-actions">
+        <span class="conn-pill" id="conn-pill" data-state="online" title="Connection status">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span class="conn-label">Online</span>
+        </span>
+        <button class="icon-btn install-btn" id="install-btn" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Install</span>
+        </button>
+        <a class="icon-btn" href="https://github.com/xerxes0001/landfall" target="_blank" rel="noopener noreferrer" aria-label="landfall on GitHub" title="landfall on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+        </a>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="analyse" aria-labelledby="hero-title">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Local-first pull request forecast</p>
+      <h1 id="hero-title">Will a stranger's PR <span class="grad">land</span>?</h1>
+      <p class="lede">landfall reads the last 90 days of a repository's <em>real</em> pull request history and scores what a newcomer is up against: how often first-timers get merged, how long it takes, whether an issue must be claimed first, and the project's stated stance on AI-assisted work.</p>
+
+      <form id="analyse-form" class="search-card" novalidate autocomplete="off">
+        <div class="field-row">
+          <label class="repo-field" for="repo-input">
+            <span class="sr-only">GitHub repository</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="repo-input" name="repo" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/repo — e.g. excalidraw/excalidraw" aria-describedby="form-hint" required>
+          </label>
+          <button type="submit" class="btn btn-primary" id="analyse-btn">
+            <span class="btn-label">Analyse</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="field-meta">
+          <fieldset class="window-group">
+            <legend class="meta-label">History window</legend>
+            <div class="segmented">
+              <label><input type="radio" name="window" value="30"><span>30d</span></label>
+              <label><input type="radio" name="window" value="60"><span>60d</span></label>
+              <label><input type="radio" name="window" value="90" checked><span>90d</span></label>
+              <label><input type="radio" name="window" value="180"><span>180d</span></label>
+            </div>
+          </fieldset>
+          <div class="toggles" role="group" aria-label="Options">
+            <label class="toggle" title="Skip Ollama and use the deterministic heuristic classifiers">
+              <input type="checkbox" id="opt-no-llm"><span class="toggle-track" aria-hidden="true"></span><span>Skip local model</span>
+            </label>
+            <label class="toggle" title="Ignore cached GitHub responses and re-fetch everything">
+              <input type="checkbox" id="opt-refresh"><span class="toggle-track" aria-hidden="true"></span><span>Refresh caches</span>
+            </label>
+            <label class="toggle" title="Run without GITHUB_TOKEN; slower and lower confidence">
+              <input type="checkbox" id="opt-anonymous"><span class="toggle-track" aria-hidden="true"></span><span>Anonymous</span>
+            </label>
+          </div>
+        </div>
+        <p class="hint" id="form-hint">GitHub requests and local model calls run on this server; your token is never sent to the browser.</p>
+      </form>
+
+      <div class="static-callout" id="static-callout" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v5m0 3v.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <div>
+          <strong>This is a read-only snapshot.</strong>
+          <p>These reports were analysed ahead of time, so live analysis is switched off here. Saved reports below still work, and the page installs as an app. Run <code>landfall serve</code> on a laptop or in Termux on the phone to analyse any repository live.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-zone" id="result-zone" aria-live="polite" hidden>
+      <div id="report-root"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel" id="saved" aria-labelledby="saved-title">
+        <div class="panel-head">
+          <h2 id="saved-title">Saved reports</h2>
+          <span class="count-badge" id="saved-count">0</span>
+        </div>
+        <p class="panel-sub">Finished analyses stay on this server, so the phone can reopen what the laptop ran.</p>
+        <div id="saved-list" class="card-list"></div>
+      </section>
+
+      <section class="panel live-only" id="watchlist" aria-labelledby="watchlist-title">
+        <div class="panel-head">
+          <h2 id="watchlist-title">Watchlist</h2>
+          <span class="count-badge" id="watchlist-count">0</span>
+        </div>
+        <p class="panel-sub">Pin repositories to re-run in one tap. The Pages workflow reads <code>watchlist.txt</code> for its snapshots.</p>
+        <form id="watchlist-form" class="mini-form" novalidate>
+          <label class="sr-only" for="watch-input">Add a repository to the watchlist</label>
+          <input id="watch-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/repo">
+          <button type="submit" class="btn btn-ghost">Add</button>
+        </form>
+        <div id="watchlist-list" class="card-list"></div>
+      </section>
+    </div>
+
+    <section class="how" aria-labelledby="how-title">
+      <div class="panel-head">
+        <h2 id="how-title">How the score is built</h2>
+        <span class="panel-sub inline">100 points over four signals</span>
+      </div>
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="how-weight">45</span>
+          <h3>Newcomer landings</h3>
+          <p>Distinct authors whose first-ever merged PR in this repository landed inside the window, as a share of merged human PRs.</p>
+        </div>
+        <div class="how-card">
+          <span class="how-weight">25</span>
+          <h3>Newcomer latency</h3>
+          <p>Median and p90 open-to-merge time for those first-time authors. Small samples lose confidence.</p>
+        </div>
+        <div class="how-card">
+          <span class="how-weight">15</span>
+          <h3>Claim gate</h3>
+          <p>Does the project require claiming an issue first — comment, assignment, checkbox, invite only — or nothing at all?</p>
+        </div>
+        <div class="how-card">
+          <span class="how-weight">15</span>
+          <h3>AI policy</h3>
+          <p>The project's stated position on AI-assisted contributions, backed by a verbatim quote verified against its own files.</p>
+        </div>
+      </div>
+      <p class="how-note">A signal with no data drops out and the remaining weights renormalise. Banned AI assistance caps the score at 30. Heuristic fallbacks, small samples and recent-issue outages lower confidence and mark the report <em>degraded</em> instead of hiding the gap.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>landfall</strong> <span id="footer-version">v0.2.0</span> · MIT · runs on your laptop or phone · your GitHub token stays on the server.</p>
+    <p class="footer-links"><a href="https://github.com/xerxes0001/landfall" target="_blank" rel="noopener noreferrer">Source</a><span aria-hidden="true">·</span><a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener noreferrer">Create a GitHub token</a><span aria-hidden="true">·</span><a href="#main">Back to top</a></p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript>
+    <div class="noscript">landfall renders its reports in the browser and needs JavaScript. The JSON reports remain in the <code>reports/</code> folder, and the CLI works without a browser.</div>
+  </noscript>
+
+  <script>window.__LANDFALL_BOOT__ = __LANDFALL_BOOT_JSON__;</script>
+  <script src="static/app.js?v=0.2.0" defer></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 .env
 .landfall/
 reports/
+_site/
 __pycache__/
 *.pyc
 .pytest_cache/

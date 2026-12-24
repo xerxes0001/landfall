@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "landfall"
-version = "0.1.0"
+version = "0.2.0"
 description = "A stranger's pull request is a lottery ticket. Landfall measures whether it will land."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,7 +12,7 @@ license = { text = "MIT" }
 authors = [
     { name = "Indraneel Rananaware" },
 ]
-keywords = ["github", "open-source", "contributors", "repository-analysis", "cli"]
+keywords = ["github", "open-source", "contributors", "repository-analysis", "cli", "web-app", "pwa"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -49,6 +49,9 @@ Issues = "https://github.com/xerxes0001/landfall/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+landfall = ["web/templates/*.html", "web/static/*"]
 
 [tool.pytest.ini_options]
 addopts = "--disable-socket"

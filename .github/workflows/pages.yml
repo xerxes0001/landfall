@@ -1,0 +1,71 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pages.yml"
+      - "watchlist.txt"
+      - "snapshots/**"
+      - "pyproject.toml"
+      - "src/landfall/**"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Optional repository secret with read-only access to public repositories.
+      # Set it in Settings -> Secrets and variables -> Actions to enable the
+      # live refresh below; without it the committed snapshots are deployed.
+      LANDFALL_GITHUB_TOKEN: ${{ secrets.LANDFALL_GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e .
+
+      - name: Refresh reports from watchlist.txt
+        if: env.LANDFALL_GITHUB_TOKEN != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.LANDFALL_GITHUB_TOKEN }}
+        run: |
+          set +e
+          python -m landfall batch --file watchlist.txt --out snapshots --no-llm --refresh
+          code=$?
+          set -e
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then
+            echo "::warning::Live refresh failed with exit $code; deploying the committed snapshots instead."
+          fi
+
+      - name: Build static app
+        run: python -m landfall site --reports snapshots --out _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
