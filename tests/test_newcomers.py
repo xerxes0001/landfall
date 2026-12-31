@@ -11,6 +11,8 @@ from tests.helpers import make_search_item, search_page
 END = date(2026, 12, 18)
 START90 = date(2026, 9, 19)
 START45 = date(2026, 11, 3)
+START22 = date(2026, 11, 26)
+START11 = date(2026, 12, 7)
 
 MERGED = datetime(2026, 10, 1, 12, 0, tzinfo=timezone.utc)
 CREATED = datetime(2026, 9, 29, 12, 0, tzinfo=timezone.utc)
@@ -237,3 +239,153 @@ def test_newcomer_share_can_never_exceed_one_and_landings_never_exceed_authors()
 
     assert result.newcomer_landings <= result.distinct_authors
     assert result.newcomer_share <= 1.0
+
+
+def test_clean_complete_fetch_is_not_estimate():
+    result, _, _ = run(
+        [
+            make_search_item(1, "alice", MERGED, created_at=CREATED),
+            make_search_item(2, "bob", MERGED, created_at=CREATED),
+        ],
+        established=set(),
+    )
+
+    assert result.total_merged_prs == 2
+    assert result.is_estimate is False
+
+
+def test_incomplete_results_on_first_used_page_marks_estimate():
+    page = search_page(
+        [
+            make_search_item(1, "alice", MERGED, created_at=CREATED),
+            make_search_item(2, "bob", MERGED, created_at=CREATED),
+        ],
+        total_count=2,
+    )
+    page.incomplete_results = True
+    search = FakeSearch({(START90, 1): page})
+
+    result = analyse_newcomers(
+        repo="o/r",
+        end_date=END,
+        requested_days=90,
+        search=search,
+        history=FakeHistory(set()),
+    )
+
+    assert result.total_merged_prs == 2
+    assert result.is_estimate is True
+
+
+def test_incomplete_results_on_later_used_page_marks_estimate():
+    first_items = [
+        make_search_item(i, "alice", MERGED, created_at=CREATED)
+        for i in range(1, 101)
+    ]
+    first = search_page(first_items, total_count=101)
+    second = search_page(
+        [make_search_item(101, "bob", MERGED, created_at=CREATED)],
+        total_count=101,
+    )
+    second.incomplete_results = True
+    search = FakeSearch({(START90, 1): first, (START90, 2): second})
+
+    result = analyse_newcomers(
+        repo="o/r",
+        end_date=END,
+        requested_days=90,
+        search=search,
+        history=FakeHistory(set()),
+    )
+
+    assert search.calls == [(START90, 1), (START90, 2)]
+    assert result.total_merged_prs == 101
+    assert result.is_estimate is True
+
+
+def test_duplicate_prs_leaving_fewer_unique_than_total_count_marks_estimate():
+    result, _, _ = run(
+        [
+            make_search_item(1, "alice", MERGED, created_at=CREATED),
+            make_search_item(1, "alice", MERGED, created_at=CREATED),
+            make_search_item(2, "bob", MERGED, created_at=CREATED),
+        ],
+        total_count=3,
+        established=set(),
+    )
+
+    assert result.total_merged_prs == 2
+    assert result.is_estimate is True
+
+
+def test_dropped_prs_leaving_fewer_unique_than_total_count_marks_estimate():
+    result, _, _ = run(
+        [
+            make_search_item(1, "alice", MERGED, created_at=CREATED),
+            make_search_item(2, "bob", MERGED, created_at=CREATED),
+        ],
+        total_count=3,
+        established=set(),
+    )
+
+    assert result.total_merged_prs == 2
+    assert result.is_estimate is True
+
+
+def test_clean_retry_is_not_contaminated_by_discarded_incomplete_page():
+    discarded = search_page([], total_count=4000)
+    discarded.incomplete_results = True
+    clean = search_page(
+        [make_search_item(1, "alice", MERGED, created_at=CREATED)],
+        total_count=1,
+    )
+    search = FakeSearch({(START90, 1): discarded, (START45, 1): clean})
+
+    result = analyse_newcomers(
+        repo="o/r",
+        end_date=END,
+        requested_days=90,
+        search=search,
+        history=FakeHistory(set()),
+    )
+
+    assert [call[0] for call in search.calls] == [START90, START45]
+    assert result.window.effective_days == 45
+    assert result.window.truncated is True
+    assert result.total_merged_prs == 1
+    assert result.newcomer_landings == 1
+    assert result.is_estimate is False
+
+
+def test_remaining_over_cap_after_shrinking_marks_estimate():
+    pages = {
+        (START90, 1): search_page([], total_count=4000),
+        (START45, 1): search_page([], total_count=4000),
+        (START22, 1): search_page([], total_count=4000),
+    }
+    for page_number in range(1, 11):
+        items = [
+            make_search_item(number, "alice", MERGED, created_at=CREATED)
+            for number in range((page_number - 1) * 100 + 1, page_number * 100 + 1)
+        ]
+        pages[(START11, page_number)] = search_page(items, total_count=1001)
+    search = FakeSearch(pages)
+
+    result = analyse_newcomers(
+        repo="o/r",
+        end_date=END,
+        requested_days=90,
+        search=search,
+        history=FakeHistory(set()),
+    )
+
+    assert [call[0] for call in search.calls[:4]] == [
+        START90,
+        START45,
+        START22,
+        START11,
+    ]
+    assert result.window.effective_days == 11
+    assert result.window.truncated is True
+    assert result.total_merged_prs == 1000
+    assert result.is_estimate is True

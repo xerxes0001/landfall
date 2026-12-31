@@ -238,6 +238,24 @@ def test_confidence_high_for_three_components_and_enough_volume():
     assert result.confidence == "high"
 
 
+def test_partial_history_reduces_confidence_without_reweighting_the_score():
+    inputs = dict(
+        newcomer_landings=11,
+        total_merged_prs=124,
+        latency=stats(),
+        effective_days=90,
+        ai_stance="allowed",
+        ai_source="model",
+    )
+    complete = compute_score(**inputs)
+    partial = compute_score(**inputs, newcomer_estimate=True)
+    assert complete.confidence == "high"
+    assert partial.confidence == "medium"
+    assert partial.total == complete.total
+    assert partial.verdict == complete.verdict
+    assert "Estimate" in partial.why
+
+
 def test_heuristic_ai_source_marks_confidence_one_step_down():
     result = compute_score(
         newcomer_landings=11,

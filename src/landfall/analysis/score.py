@@ -129,6 +129,7 @@ def compute_score(
     gate: str | None = None,
     gate_source: str | None = None,
     anonymous: bool = False,
+    newcomer_estimate: bool = False,
 ) -> ScoreResult:
     newcomer_value = newcomer_component(newcomer_landings, total_merged_prs)
     latency_value = (
@@ -174,6 +175,7 @@ def compute_score(
         or gate_source == "heuristic"
     )
     signals = [
+        not newcomer_estimate,
         len(present) >= 3,
         total_merged_prs >= 30,
         not small_latency_sample and not used_fallback,
@@ -195,6 +197,7 @@ def compute_score(
         latency,
         effective_days,
         share,
+        newcomer_estimate,
     )
 
     return ScoreResult(
@@ -214,7 +217,15 @@ def _why(
     latency: LatencyStats,
     effective_days: int,
     share: float,
+    newcomer_estimate: bool,
 ) -> str:
+    if newcomer_estimate:
+        noun = "author" if newcomer_landings == 1 else "authors"
+        return (
+            f"Estimate: {newcomer_landings} first-time {noun} confirmed "
+            f"in {effective_days} days. "
+            "PR search results or author histories were incomplete."
+        )
     if total_merged_prs == 0:
         return (
             f"No merged pull requests in the last {effective_days} days; "

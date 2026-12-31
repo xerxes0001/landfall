@@ -171,6 +171,12 @@ Deployment is handled by [`.github/workflows/pages.yml`](.github/workflows/pages
 
 The Pages site is a static PWA: it can open the shipped reports from any phone or laptop and be added to a home screen, but it cannot analyse new repositories. For arbitrary live analyses, run `landfall serve` on the laptop or in Termux, or dispatch the workflow after editing `watchlist.txt` (with the optional token secret).
 
+### When newcomer counts are estimates
+
+Landfall marks `newcomers.is_estimate` when GitHub returns incomplete results, fewer unique PRs than reported, or more than 1,000 matches even after narrowing the window. The same applies when author checks are capped or unresolved. An incomplete author search with no matches does not establish that someone is a newcomer. Landfall retries those checks and explicitly incomplete search pages on the next run.
+
+The CLI and web report label estimates. Estimated counts lower confidence by one level (at most medium), without changing the scoring weights. A zero in a partial report means no confirmed newcomers in the available data.
+
 ## Local model classification
 
 Both classifiers use schema-constrained JSON. Every quote is normalised and checked as a substring of the cited source; unverified quotes are dropped. Invalid JSON gets one repair turn, and an answer that requires a quote but has no surviving quote gets one quote retry; after that the deterministic heuristic fallback runs. Validated model outputs and fetched file blobs are cached immutably in `.landfall/cache.db` (`file_blob`, `llm_run`). Heuristic and malformed-terminal results are not cached.

@@ -73,7 +73,9 @@ def analyse_newcomers(
     history: Callable[[list[str], date], dict[str, AuthorCheck]],
     max_author_checks: int = 150,
 ) -> NewcomerResult:
-    prs, _total_count, window = _fetch_merged_prs(search, end_date, requested_days)
+    prs, window, fetch_is_estimate = _fetch_merged_prs(
+        search, end_date, requested_days
+    )
 
     human_prs: list[PullRequest] = []
     bot_prs_excluded = 0
@@ -105,7 +107,7 @@ def analyse_newcomers(
         reverse=True,
     )
     checked_logins = candidates[: max(0, max_author_checks)]
-    is_estimate = len(checked_logins) < len(candidates)
+    is_estimate = fetch_is_estimate or len(checked_logins) < len(candidates)
 
     checks: dict[str, AuthorCheck] = {}
     if checked_logins:
@@ -158,7 +160,7 @@ def _fetch_merged_prs(
     search: Callable[[date, int], SearchPage],
     end_date: date,
     requested_days: int,
-) -> tuple[list[PullRequest], int, Window]:
+) -> tuple[list[PullRequest], Window, bool]:
     days = requested_days
 
     for attempt in range(4):
@@ -169,9 +171,12 @@ def _fetch_merged_prs(
         if total <= 1000 or attempt == 3:
             capped_total = min(total, 1000)
             items = list(first.items)
+            incomplete_results = first.incomplete_results
             pages = (capped_total + 99) // 100
             for page in range(2, pages + 1):
-                items.extend(search(start, page).items)
+                used_page = search(start, page)
+                incomplete_results |= used_page.incomplete_results
+                items.extend(used_page.items)
             items = _dedupe(items)
             window = Window(
                 requested_days=requested_days,
@@ -180,7 +185,8 @@ def _fetch_merged_prs(
                 end=end_date,
                 truncated=days != requested_days or total > 1000,
             )
-            return items, capped_total, window
+            # Compare with the uncapped count so a still oversized window is partial.
+            return items, window, incomplete_results or len(items) < total
 
         days = max(1, days // 2)
 

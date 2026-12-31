@@ -48,14 +48,14 @@ def author_has_merge_before(
     pending_set = set(pending)
     if getattr(client, "anonymous", False):
         for login in pending:
-            results[login] = _rest_fallback(client, repo, login, before_date)
+            results.update(_rest_fallback(client, repo, login, before_date))
     else:
         for index in range(0, len(pending), CHUNK_SIZE):
             chunk = pending[index : index + CHUNK_SIZE]
             results.update(_check_chunk(client, repo, chunk, before_date))
 
     if cache is not None:
-        for login in pending_set:
+        for login in pending_set.intersection(results):
             check = results[login]
             cache.set_author(
                 repo,
@@ -65,7 +65,7 @@ def author_has_merge_before(
                 method=check.method,
             )
 
-    return {login: results[login] for login in unique}
+    return {login: results[login] for login in unique if login in results}
 
 
 def _check_chunk(
@@ -109,7 +109,7 @@ def _split(
     before_date: date,
 ) -> dict[str, AuthorCheck]:
     if len(logins) == 1:
-        return {logins[0]: _rest_fallback(client, repo, logins[0], before_date)}
+        return _rest_fallback(client, repo, logins[0], before_date)
 
     middle = len(logins) // 2
     checks = _check_chunk(client, repo, logins[:middle], before_date)
@@ -122,13 +122,17 @@ def _rest_fallback(
     repo: str,
     login: str,
     before_date: date,
-) -> AuthorCheck:
+) -> dict[str, AuthorCheck]:
     query = (
         f"repo:{repo} is:pr is:merged author:{login} "
         f"merged:<{before_date.isoformat()}"
     )
     payload = client.get_search(query, page=1, per_page=1)
-    return AuthorCheck(int(payload.get("total_count", 0)) > 0, "rest_search")
+    # One match proves prior history. A partial search with no matches proves nothing.
+    had_prior = int(payload.get("total_count", 0)) > 0
+    if not had_prior and payload.get("incomplete_results"):
+        return {}
+    return {login: AuthorCheck(had_prior, "rest_search")}
 
 
 def _build_query(repo: str, logins: list[str], before_date: date) -> str:

@@ -81,7 +81,7 @@ class Cache:
         if not self.enabled:
             return None
         entry = self._data["search"].get(self._search_key(repo, start, page))
-        if not isinstance(entry, dict):
+        if not isinstance(entry, dict) or entry.get("incomplete_results"):
             return None
         self.hits += 1
         return entry
@@ -95,7 +95,7 @@ class Cache:
         items: list[dict[str, Any]],
         incomplete_results: bool,
     ) -> None:
-        if not self.enabled:
+        if not self.enabled or incomplete_results:
             return
         self._data["search"][self._search_key(repo, start, page)] = {
             "total_count": total_count,

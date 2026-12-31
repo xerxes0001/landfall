@@ -4,6 +4,7 @@ from datetime import date, datetime, timezone
 
 import httpx
 
+from landfall.cli import _print_summary
 from landfall.github.client import GitHubClient, Pool
 from landfall.report import run_analysis
 from landfall.store.cache import Cache
@@ -132,3 +133,48 @@ def test_second_run_makes_zero_search_and_graphql_calls(tmp_path):
     assert second.document.newcomers.newcomer_landings == 2
     assert second.document.ai_policy.source == "prefilter"
     assert second.document.claim_gate == first.document.claim_gate
+
+
+def test_incomplete_search_and_unconfirmed_author_are_retried(tmp_path, capsys):
+    searches = {"prs": 0, "history": 0}
+    item = make_search_item(1, "alice", MERGED, created_at=CREATED)
+
+    def handler(request):
+        if request.url.path == "/search/issues":
+            kind = "history" if "author:" in request.url.params["q"] else "prs"
+            searches[kind] += 1
+            items = [item] if kind == "prs" else []
+            return httpx.Response(200, json={
+                "items": items,
+                "total_count": len(items),
+                "incomplete_results": searches[kind] == 1,
+            })
+        if request.url.path == "/graphql":
+            return httpx.Response(200, json={"errors": [{"message": "retry via REST"}]})
+        payload = {
+            "/repos/o/r": {"full_name": "o/r", "stargazers_count": 1},
+            "/repos/o/r/git/trees/main": {"sha": "root", "tree": []},
+            "/repos/o/r/issues": [],
+        }[request.url.path]
+        return httpx.Response(200, json=payload)
+
+    def analyse():
+        cache = Cache(tmp_path / "cache.json")
+        with GitHubClient("test-token", transport=httpx.MockTransport(handler), cache=cache) as client:
+            return run_analysis(
+                "o/r", out_dir=tmp_path, client=client, cache=cache,
+                db=Database(tmp_path / "cache.db"), no_llm=True, end_date=END,
+            )
+
+    first = analyse()
+    assert first.document.newcomers.is_estimate
+    assert first.document.newcomers.newcomer_landings == 0
+    assert "incomplete" in first.document.score.why
+    _print_summary(first)
+    assert "(estimate)" in capsys.readouterr().out
+
+    second = analyse()
+    assert not second.document.newcomers.is_estimate
+    assert second.document.newcomers.newcomer_landings == 1
+    assert analyse().document.newcomers == second.document.newcomers
+    assert searches == {"prs": 2, "history": 2}

@@ -633,16 +633,16 @@
     const bots = Number(n.bot_prs_excluded) || 0;
     const ghosts = Number(n.ghost_authors) || 0;
     const shareWidth = Math.max(0, Math.min(100, share * 100));
-    const note =
-      total > 0
-        ? `<strong>${pct(share, 1)}</strong> of merged human PRs in this window came from authors whose first-ever merged PR here landed inside it.`
+    const note = n.is_estimate
+      ? "<strong>Estimate:</strong> PR search results or author histories were incomplete."
+      : total > 0
+        ? `<strong>${pct(share, 1)}</strong> of merged human PRs were first landings by new contributors.`
         : "No merged human pull requests in this window, so there is no landing rate to measure.";
     const detail = [
       `${fmtNumber(distinct)} distinct authors`,
       `${fmtNumber(checked)} author histories checked`,
       `${fmtNumber(bots)} bot PRs excluded`,
       ghosts ? `${fmtNumber(ghosts)} deleted accounts kept in the denominator` : "",
-      n.is_estimate ? "estimated from REST search" : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -677,7 +677,7 @@
               <div class="stat"><div class="stat-v">${esc(fmtDays(latency.p90_days))}</div><div class="stat-k">90th percentile</div></div>
             </div>
             <p class="signal-detail">Measured on <strong>${fmtNumber(sample)}</strong> newcomer PR${sample === 1 ? "" : "s"}${range ? ` · ${esc(range)}` : ""}.${sample < 5 ? " Fewer than five PRs, so confidence is capped." : ""}</p>`
-          : `<p class="signal-note">No newcomer merges to time in this window.</p>`
+          : `<p class="signal-note">No confirmed newcomer merges to time in this window.</p>`
       }
     </article>`;
   }

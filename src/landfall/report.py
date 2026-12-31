@@ -297,6 +297,7 @@ def run_analysis(
                 )
             score_result = compute_score(
                 newcomer_landings=newcomer_result.newcomer_landings,
+                newcomer_estimate=newcomer_result.is_estimate,
                 total_merged_prs=newcomer_result.total_merged_prs,
                 latency=newcomer_result.latency,
                 effective_days=newcomer_result.window.effective_days,
