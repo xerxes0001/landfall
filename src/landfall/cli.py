@@ -54,6 +54,9 @@ def analyse(
     output_format: str = typer.Option(
         "json", "--format", help="Comma-separated output formats (json)."
     ),
+    acceptance: bool = typer.Option(
+        False, "--acceptance", help="Measure the merge rate of closed newcomer PRs (extra GitHub calls)."
+    ),
     no_llm: bool = typer.Option(
         False, "--no-llm", help="Force the heuristic path; do not call Ollama."
     ),
@@ -118,6 +121,7 @@ def analyse(
             anonymous=anonymous,
             verbose=verbose,
             no_llm=no_llm,
+            acceptance=acceptance,
             model=model,
             settings=settings,
         )
@@ -226,6 +230,9 @@ def batch(
     ),
     window: int = typer.Option(90, "--window", help="Window in days."),
     out: Path = typer.Option(Path("reports"), "--out", help="Output directory."),
+    acceptance: bool = typer.Option(
+        False, "--acceptance", help="Measure the merge rate of closed newcomer PRs (extra GitHub calls)."
+    ),
     no_llm: bool = typer.Option(
         False, "--no-llm", help="Force the heuristic path; do not call Ollama."
     ),
@@ -305,6 +312,7 @@ def batch(
         out_dir=out,
         refresh=refresh,
         no_llm=no_llm,
+        acceptance=acceptance,
         model=model,
         anonymous=anonymous,
         max_author_checks=max_author_checks,
@@ -409,6 +417,17 @@ def _print_summary(result) -> None:
         f"{doc.newcomers.total_merged_prs} merged ({percentage:.1f}%){estimate}   "
         f"bot PRs excluded: {doc.newcomers.bot_prs_excluded}"
     )
+
+    outcomes = doc.newcomer_acceptance
+    if outcomes is not None:
+        rate = "n/a" if outcomes.rate is None else f"{outcomes.rate:.1%}"
+        label = " (estimate)" if outcomes.is_estimate else ""
+        typer.echo(
+            f"  newcomer acceptance {rate}{label}   {outcomes.merged} merged, "
+            f"{outcomes.closed_unmerged} closed without merging (open PRs excluded)"
+        )
+    elif "acceptance_unavailable" in doc.degraded_reasons:
+        typer.echo("  newcomer acceptance unavailable (GitHub request failed)")
 
     latency = doc.latency
     median = "n/a" if latency.median_days is None else f"{latency.median_days:.1f}d"

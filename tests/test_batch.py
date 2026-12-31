@@ -53,6 +53,7 @@ def test_run_batch_continues_past_failures_and_passes_options(tmp_path):
         out_dir=tmp_path / "out",
         refresh=True,
         no_llm=True,
+        acceptance=True,
         model="m2",
         anonymous=True,
         max_author_checks=7,
@@ -107,6 +108,7 @@ def test_run_batch_continues_past_failures_and_passes_options(tmp_path):
         "anonymous": True,
         "verbose": True,
         "no_llm": True,
+        "acceptance": True,
         "model": "m2",
         "settings": settings,
     }

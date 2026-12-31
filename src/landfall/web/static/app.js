@@ -623,6 +623,20 @@
     </div>`;
   }
 
+  function acceptanceHTML(doc) {
+    const a = doc.newcomer_acceptance;
+    if (!a) {
+      return (doc.degraded_reasons || []).includes("acceptance_unavailable")
+        ? '<p class="signal-note">Newcomer acceptance unavailable: GitHub request failed.</p>'
+        : "";
+    }
+    const label = a.is_estimate ? " (estimate)" : "";
+    const rate = Number.isFinite(a.rate) ? pct(a.rate, 1) : "No eligible closed PRs found";
+    return `<p class="signal-note"><strong>Newcomer acceptance: ${rate}${label}</strong><br>
+      ${fmtNumber(a.merged)} merged · ${fmtNumber(a.closed_unmerged)} closed without merging</p>
+      <p class="signal-detail">PRs closed in this window by authors with no earlier merge at its start. Open PRs excluded. Does not affect the score.</p>`;
+  }
+
   function newcomerSignalHTML(doc) {
     const n = doc.newcomers || {};
     const total = Number(n.total_merged_prs) || 0;
@@ -656,6 +670,7 @@
       <div class="bar" role="img" aria-label="${pct(share, 1)} newcomer share"><span style="width:${shareWidth.toFixed(1)}%"></span></div>
       <p class="signal-note">${note}</p>
       <p class="signal-detail">${esc(detail)}</p>
+      ${acceptanceHTML(doc)}
     </article>`;
   }
 
@@ -905,7 +920,7 @@
   }
 
   function defaultOptions() {
-    return { windowDays: 90, noLlm: false, refresh: false, anonymous: false };
+    return { windowDays: 90, noLlm: false, acceptance: false, refresh: false, anonymous: false };
   }
 
   function readOptions() {
@@ -914,6 +929,7 @@
     return {
       windowDays,
       noLlm: Boolean($("#opt-no-llm") && $("#opt-no-llm").checked),
+      acceptance: Boolean($("#opt-acceptance") && $("#opt-acceptance").checked),
       refresh: Boolean($("#opt-refresh") && $("#opt-refresh").checked),
       anonymous: Boolean($("#opt-anonymous") && $("#opt-anonymous").checked),
     };
@@ -969,6 +985,7 @@
           repo: clean,
           window: options.windowDays,
           no_llm: options.noLlm,
+          acceptance: options.acceptance,
           refresh: options.refresh,
           anonymous: options.anonymous,
         },

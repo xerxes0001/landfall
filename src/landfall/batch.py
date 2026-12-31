@@ -76,6 +76,7 @@ def run_batch(
     out_dir: Path | str = Path("reports"),
     refresh: bool = False,
     no_llm: bool = False,
+    acceptance: bool = False,
     model: str | None = None,
     anonymous: bool = False,
     max_author_checks: int = 150,
@@ -113,6 +114,7 @@ def run_batch(
                 anonymous=anonymous,
                 verbose=verbose,
                 no_llm=no_llm,
+                acceptance=acceptance,
                 model=model,
                 settings=settings,
             )

@@ -502,6 +502,7 @@ class LandfallHandler(BaseHTTPRequestHandler):
         flags: dict[str, bool] = {}
         for name, default in (
             ("no_llm", False),
+            ("acceptance", False),
             ("refresh", False),
             ("anonymous", False),
         ):
@@ -548,6 +549,7 @@ class LandfallHandler(BaseHTTPRequestHandler):
                     anonymous=flags["anonymous"],
                     verbose=config.verbose,
                     no_llm=flags["no_llm"],
+                    acceptance=flags["acceptance"],
                     model=model_value,
                     settings=settings,
                 )

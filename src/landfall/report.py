@@ -11,6 +11,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from landfall import __version__
+from landfall.analysis.acceptance import Acceptance, analyse_acceptance
 from landfall.analysis.gate import classify_claim_gate, gather_gate_material
 from landfall.analysis.latency import LatencyStats
 from landfall.analysis.newcomers import NewcomerResult, analyse_newcomers
@@ -138,6 +139,7 @@ class ReportDocument(BaseModel):
     repo: RepoBlock
     window: WindowBlock
     newcomers: NewcomersBlock
+    newcomer_acceptance: Acceptance | None = None
     latency: LatencyBlock
     ai_policy: AIPolicyBlock
     claim_gate: ClaimGateBlock | None = None
@@ -165,6 +167,7 @@ def run_analysis(
     anonymous: bool = False,
     verbose: bool = False,
     no_llm: bool = False,
+    acceptance: bool = False,
     model: str | None = None,
     settings: Settings | None = None,
     client: GitHubClient | None = None,
@@ -323,6 +326,20 @@ def run_analysis(
         if gate_error_reason is not None:
             add_degraded(gate_error_reason)
 
+        outcomes = None
+        if acceptance and not archived:
+            try:
+                outcomes = analyse_acceptance(
+                    client=client,
+                    repo=repo,
+                    window=newcomer_result.window,
+                    cache=cache,
+                    max_author_checks=max_author_checks,
+                )
+            except GitHubError as exc:
+                logger.info("closed PR search failed; skipping acceptance: %s", exc)
+                add_degraded("acceptance_unavailable")
+
         components = {
             name: ComponentBlock(
                 weight=component.weight,
@@ -346,6 +363,7 @@ def run_analysis(
                 default_branch=meta.default_branch,
             ),
             window=_window_block(newcomer_result.window),
+            newcomer_acceptance=outcomes,
             newcomers=NewcomersBlock(
                 total_merged_prs=newcomer_result.total_merged_prs,
                 bot_prs_excluded=newcomer_result.bot_prs_excluded,

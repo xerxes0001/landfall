@@ -58,6 +58,7 @@ If Ollama is not running, the analysis still completes using the deterministic h
 landfall analyse excalidraw/excalidraw
 landfall analyse excalidraw/excalidraw --window 60 --out reports
 landfall analyse excalidraw/excalidraw --no-llm
+landfall analyse pallets/flask --acceptance --no-llm
 landfall analyse excalidraw/excalidraw --model llama3.2:3b
 landfall analyse excalidraw/excalidraw --json-stdout
 landfall analyse some/repo --anonymous   # warns and forces confidence low
@@ -170,6 +171,16 @@ Deployment is handled by [`.github/workflows/pages.yml`](.github/workflows/pages
 - **One-time setup:** in the repository, **Settings → Pages → Build and deployment → Source: GitHub Actions** (or enable Pages with `build_type: workflow`). After the first deploy the site lives at <https://xerxes0001.github.io/landfall/>.
 
 The Pages site is a static PWA: it can open the shipped reports from any phone or laptop and be added to a home screen, but it cannot analyse new repositories. For arbitrary live analyses, run `landfall serve` on the laptop or in Termux, or dispatch the workflow after editing `watchlist.txt` (with the optional token secret).
+
+## Newcomer acceptance
+
+Pass `--acceptance` to `landfall analyse` or `landfall batch`, or tick **Newcomer acceptance** in the local web form. This uses extra GitHub requests, so it is off by default. To include it in a static site, generate reports with `landfall batch --file watchlist.txt --out snapshots --acceptance --no-llm` before exporting.
+
+**Of the newcomer PRs closed during this window, how many merged?** For example, 12 merged and 8 closed without merging gives **60%** (12 out of 20). Open PRs are excluded. A closure without a merge can also mean the author withdrew the PR or replaced it with another one.
+
+Landfall uses the report's effective start and end dates, including both dates. It counts every closed PR from external authors who had no merge in this repository before the window started, including authors who never landed a PR. An author can contribute several outcomes but only one newcomer landing. Bots, deleted accounts, owners, members, collaborators and unresolved histories are excluded from this rate.
+
+The JSON field `newcomer_acceptance` contains `merged`, `closed_unmerged`, `rate` (0–1, or `null` if no eligible PRs were found) and `is_estimate`. Partial results, the 1,000-result search limit, or incomplete author checks can make the rate an estimate. A failed GitHub request leaves the rate unavailable and marks the report degraded (`acceptance_unavailable`, exit 2). This historical rate does not change the score or predict an individual PR's outcome.
 
 ### When newcomer counts are estimates
 

@@ -266,6 +266,7 @@ def test_batch_reads_files_and_watchlist_and_reports_progress(
             "--window",
             "30",
             "--no-llm",
+            "--acceptance",
             "--model",
             "custom-model",
             "--refresh",
@@ -280,6 +281,7 @@ def test_batch_reads_files_and_watchlist_and_reports_progress(
     assert captured["window_days"] == 30
     assert captured["out_dir"] == Path("custom-out")
     assert captured["no_llm"] is True
+    assert captured["acceptance"] is True
     assert captured["model"] == "custom-model"
     assert captured["refresh"] is True
     assert captured["max_author_checks"] == 9

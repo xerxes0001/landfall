@@ -1,5 +1,5 @@
 /* landfall service worker — offline app shell, works at / or under a Pages subpath. */
-const VERSION = "0.2.0-2";
+const VERSION = "0.2.0-3";
 const PREFIX = "landfall-";
 const CACHE = `${PREFIX}${VERSION}`;
 const SCOPE = self.registration.scope;

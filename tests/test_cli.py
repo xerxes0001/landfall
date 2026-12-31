@@ -29,6 +29,8 @@ def _component(weight: int, present: bool) -> SimpleNamespace:
 
 def _fake_result(exit_code: int = 0, *, include_json: bool = False):
     document = SimpleNamespace(
+        newcomer_acceptance=None,
+        degraded_reasons=[],
         repo=SimpleNamespace(full_name="o/r", stars=1234),
         window=SimpleNamespace(
             requested_days=90, effective_days=90, truncated=False
@@ -107,6 +109,7 @@ def test_cli_wires_no_llm_and_model_and_prints_ai_policy(monkeypatch):
     assert result.exit_code == 0
     assert captured["repo"] == "o/r"
     assert captured["no_llm"] is True
+    assert captured["acceptance"] is False
     assert captured["model"] == "custom-model"
     assert "(estimate)" not in result.output
     assert "AI policy" in result.output
