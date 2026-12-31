@@ -401,6 +401,7 @@ def test_analyse_requires_token_unless_anonymous(make_server, fake_runner):
     assert kwargs["window_days"] == 90
     assert kwargs["anonymous"] is True
     assert kwargs["no_llm"] is False
+    assert kwargs["acceptance"] is False
     assert kwargs["refresh"] is False
     assert kwargs["verbose"] is False
     assert kwargs["model"] is None
@@ -420,6 +421,7 @@ def test_analyse_with_token_passes_all_options(make_server, fake_runner, monkeyp
             "repo": " o/r ",
             "window": 30,
             "no_llm": True,
+            "acceptance": True,
             "refresh": True,
             "model": " llama3.2:3b ",
         },
@@ -432,6 +434,7 @@ def test_analyse_with_token_passes_all_options(make_server, fake_runner, monkeyp
     assert kwargs["window_days"] == 30
     assert kwargs["anonymous"] is False
     assert kwargs["no_llm"] is True
+    assert kwargs["acceptance"] is True
     assert kwargs["refresh"] is True
     assert kwargs["model"] == "llama3.2:3b"
     assert kwargs["settings"].github_token == "test-token"
@@ -473,6 +476,7 @@ def test_analyse_degraded_result_still_returns_document(make_server):
         ({"repo": "o/r", "window": 9.5}, "invalid_window"),
         ({"repo": "o/r", "window": "90"}, "invalid_window"),
         ({"repo": "o/r", "no_llm": "yes"}, "invalid_request"),
+        ({"repo": "o/r", "acceptance": "yes"}, "invalid_request"),
         ({"repo": "o/r", "refresh": 1}, "invalid_request"),
         ({"repo": "o/r", "anonymous": None}, "invalid_request"),
         ({"repo": "o/r", "model": ""}, "invalid_request"),
