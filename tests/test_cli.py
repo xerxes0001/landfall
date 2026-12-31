@@ -34,6 +34,7 @@ def _fake_result(exit_code: int = 0, *, include_json: bool = False):
             requested_days=90, effective_days=90, truncated=False
         ),
         newcomers=SimpleNamespace(
+            is_estimate=False,
             newcomer_share=0.1,
             newcomer_landings=2,
             total_merged_prs=20,
@@ -107,6 +108,7 @@ def test_cli_wires_no_llm_and_model_and_prints_ai_policy(monkeypatch):
     assert captured["repo"] == "o/r"
     assert captured["no_llm"] is True
     assert captured["model"] == "custom-model"
+    assert "(estimate)" not in result.output
     assert "AI policy" in result.output
     assert "conditional (0.80)" in result.output
     assert "from CONTRIBUTING.md" in result.output

@@ -403,9 +403,10 @@ def _print_summary(result) -> None:
     typer.echo(f"{doc.repo.full_name}  {stars} stars  {window_line}")
 
     percentage = doc.newcomers.newcomer_share * 100
+    estimate = " (estimate)" if doc.newcomers.is_estimate else ""
     typer.echo(
         f"  newcomer landings   {doc.newcomers.newcomer_landings} of "
-        f"{doc.newcomers.total_merged_prs} merged ({percentage:.1f}%)   "
+        f"{doc.newcomers.total_merged_prs} merged ({percentage:.1f}%){estimate}   "
         f"bot PRs excluded: {doc.newcomers.bot_prs_excluded}"
     )
 
